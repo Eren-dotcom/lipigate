@@ -1,0 +1,55 @@
+{
+  "fonts": [
+    {
+      "id": "noto-sans",
+      "family": "Noto Sans",
+      "file": "fonts/NotoSans[wdth,wght].ttf",
+      "bytes": 2049096,
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf",
+      "license": "SIL Open Font License 1.1 (unmodified)",
+      "license_file": "fonts/OFL/NotoSans-OFL.txt",
+      "license_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a"
+    },
+    {
+      "id": "noto-deva",
+      "family": "Noto Sans Devanagari",
+      "file": "fonts/NotoSansDevanagari[wdth,wght].ttf",
+      "bytes": 641944,
+      "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+      "license": "SIL Open Font License 1.1 (unmodified)",
+      "license_file": "fonts/OFL/NotoSansDevanagari-OFL.txt",
+      "license_sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331"
+    },
+    {
+      "id": "noto-arabic",
+      "family": "Noto Sans Arabic",
+      "file": "fonts/NotoSansArabic[wdth,wght].ttf",
+      "bytes": 844676,
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansarabic/NotoSansArabic%5Bwdth%2Cwght%5D.ttf",
+      "license": "SIL Open Font License 1.1 (unmodified)",
+      "license_file": "fonts/OFL/NotoSansArabic-OFL.txt",
+      "license_sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    {
+      "id": "tiny-latin",
+      "family": "TinyLatin (generated test font)",
+      "file": "fonts/generated/TinyLatin.ttf",
+      "bytes": 4304,
+      "sha256": "2a55fb858d9f091ad7ee756dc7b3c72c5cb5ec56c5c18c22360b57e62e8bbc72",
+      "source": "generated in-repo by src/lipigate/testfonts.py",
+      "license": "MIT (project-generated test font)"
+    },
+    {
+      "id": "tiny-symbols",
+      "family": "TinySymbols (generated test font)",
+      "file": "fonts/generated/TinySymbols.ttf",
+      "bytes": 1256,
+      "sha256": "34f2abdf259300c3a0510fcac789122575331befb1fbf2517a7ce1105722fc3d",
+      "source": "generated in-repo by src/lipigate/testfonts.py",
+      "license": "MIT (project-generated test font)"
+    }
+  ]
+}

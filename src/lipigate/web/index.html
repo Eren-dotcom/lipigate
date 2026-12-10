@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LipiGate — multilingual release gate</title>
+<style>
+  :root{color-scheme:light dark;--fg:#17202a;--bg:#f7f8fa;--card:#fff;--line:#c9d2dc;
+    --pass:#137333;--fail:#b3261e;--waived:#8a5a00;--unknown:#5f6368;--accent:#0b57d0}
+  @media (prefers-color-scheme:dark){:root{--fg:#e8edf2;--bg:#14181d;--card:#1d232b;--line:#3a4552;
+    --pass:#7bd88f;--fail:#ff9d97;--waived:#ffcf7d;--unknown:#b8c0ca;--accent:#8ab4f8}}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+  main{max-width:1180px;margin:auto;padding:20px}
+  h1{margin:0 0 4px;font-size:30px} .sub{margin:0 0 14px}
+  .banner{border:1px solid var(--line);border-left:6px solid var(--waived);background:var(--card);
+    padding:10px 14px;border-radius:8px;margin-bottom:14px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:12px}
+  label{font-weight:600;display:block;margin-bottom:4px}
+  select,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;
+    background:var(--card);color:var(--fg)}
+  button{cursor:pointer} button:hover{border-color:var(--accent)}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .scenarios{display:flex;flex-wrap:wrap;gap:6px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+  .badge{border:1.5px solid;border-radius:999px;padding:3px 12px;font-weight:700;background:var(--card)}
+  .PASS{color:var(--pass)} .FAIL{color:var(--fail)} .WAIVED{color:var(--waived)} .UNKNOWN{color:var(--unknown)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+  h2{margin:0 0 10px;font-size:20px}
+  table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td button{border:none;background:none;padding:2px;text-align:left;color:var(--accent);font-weight:600}
+  .path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+  .node{border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--bg)}
+  .node.bad{border-color:var(--fail);color:var(--fail);font-weight:700}
+  .node.ok{border-color:var(--pass)}
+  .arrow{color:var(--unknown)} code,pre{font-family:ui-monospace,monospace}
+  pre{overflow:auto;background:var(--bg);padding:12px;border-radius:8px;font-size:13px}
+  .fix{border-top:1px solid var(--line);padding:10px 0}
+  .muted{color:var(--unknown)} .err{color:var(--fail);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>LipiGate</h1>
+  <p class="sub">100% of translation keys present — and checkout still breaks.
+    Cypher traces message → CLDR plural → glyph → font fallback → build waiver in one
+    single-file Relate store.</p>
+  <p class="banner"><strong>PASS scope:</strong> CLDR plural category + target font cmap chain.
+    Visual layout, line breaking, clipping and bidi order are <strong>UNKNOWN / visual review</strong>,
+    never silently green. Unprofiled OS fonts and unsupported ICU are UNKNOWN too.</p>
+
+  <div class="controls">
+    <div><label for="clock">Gate clock</label>
+      <select id="clock">
+        <option value="0">T0 (waiver active)</option>
+        <option value="3540">T0 + 59m</option>
+        <option value="3600">T0 + 60m (waiver expiry)</option>
+      </select></div>
+    <div><label for="build">Build SHA</label>
+      <select id="build">
+        <option value="rel-2026.12.10+4f9a2c1">rel-2026.12.10+4f9a2c1</option>
+        <option value="rel-2026.12.10+9be11d0">rel-2026.12.10+9be11d0 (other build)</option>
+      </select></div>
+    <div><label>Scenarios</label>
+      <div class="scenarios" id="scenarios"></div></div>
+  </div>
+
+  <div class="badges" id="badges" aria-live="polite"></div>
+  <p class="muted" id="meta"></p>
+  <p class="err" id="error" role="alert"></p>
+
+  <div class="grid">
+    <section aria-labelledby="journeys-h">
+      <h2 id="journeys-h">Journeys</h2>
+      <table><thead><tr><th>Status</th><th>Journey</th><th>Locale · category</th><th>Reason</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+    </section>
+    <section aria-labelledby="receipt-h">
+      <h2 id="receipt-h">Path receipt</h2>
+      <div id="receipt"><p class="muted">Select a journey to see its connected path.</p></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="fixes-h">
+    <h2 id="fixes-h">Verified fixes (rehearsed in a Relate transaction, then rolled back)</h2>
+    <button id="load-fixes">Rehearse &amp; rank defect fixes</button>
+    <div id="fixes"><p class="muted">Ranking runs each candidate fix inside
+      <code>autocommit=False</code>, re-runs the Cypher gate plus the independent oracle,
+      and rejects any fix that regresses a passing journey.</p></div>
+  </section>
+
+  <section aria-labelledby="cypher-h">
+    <h2 id="cypher-h">Show Cypher</h2>
+    <details id="cypher-drawer"><summary>Gate + waiver queries (parameterized $now_unix / $build_sha)</summary>
+      <pre id="cypher">Loading…</pre></details>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ICON={PASS:"✓",FAIL:"✖",WAIVED:"⚠",UNKNOWN:"?"};
+let T0=null;
+const SCEN=[
+ ["S1 Marathi gap",0,null,"j-mr-2-android"],["S2 fallback vs kiosk",0,null,"j-mr-notif-2-kiosk"],
+ ["S3 Polish 1.0",0,null,"j-pl-1_0-web"],["S4 Arabic many",0,null,"j-ar-11-android"],
+ ["S5 waiver expiry",3600,null,"j-mr-2-android"],["S6 fix rehearsal",0,null,null]];
+for(const [name,off,build,focus] of SCEN){
+  const b=document.createElement("button");b.textContent=name;
+  b.onclick=async()=>{$("clock").value=String(off);await load();
+    if(focus)explain(focus);else $("load-fixes").click();};
+  $("scenarios").append(b);
+}
+function ctx(){return `now_unix=${T0+Number($("clock").value)}&build_sha=${encodeURIComponent($("build").value)}`}
+async function getJSON(url){const r=await fetch(url);const d=await r.json();
+  if(!r.ok)throw new Error(d.error||r.status);return d}
+async function load(){
+  $("error").textContent="";
+  try{
+    const d=await getJSON("/api/gate"+(T0?`?${ctx()}`:""));
+    T0=d.release.now_unix;
+    const s=d.summary;
+    $("badges").innerHTML=["FAIL","WAIVED","UNKNOWN","PASS"].map(k=>
+      `<span class="badge ${k}">${ICON[k]} ${s[k]} ${k}${k==="WAIVED"?" (raw FAIL)":""}</span>`).join("")
+      +`<span class="badge">Release: ${s.verdict}</span>`;
+    $("meta").textContent=`Build ${d.build_sha} · now_unix ${d.now_unix} · Cypher gate ${d.elapsed_ms} ms · ${d.pass_scope}`;
+    $("rows").innerHTML=d.rows.map(r=>`<tr>
+      <td class="${r.effective_status}"><strong>${ICON[r.effective_status]} ${r.effective_status}</strong></td>
+      <td><button data-j="${r.journey_id}">${r.journey_id}</button></td>
+      <td>${r.locale} · ${r.category}</td><td><code>${r.reason_code}</code></td></tr>`).join("");
+    for(const b of document.querySelectorAll("[data-j]"))b.onclick=()=>explain(b.dataset.j);
+  }catch(e){$("error").textContent="Gate failed: "+e.message}
+}
+async function explain(jid){
+  try{
+    const d=await getJSON(`/api/explain/${encodeURIComponent(jid)}?${ctx()}`);
+    const bad=d.raw_status!=="PASS";
+    const chain=d.font_chain.map(f=>`<span class="node ${d.uncovered.length?"bad":"ok"}">
+      ${f.font} <span class="muted">hop ${f.hop}</span></span>`).join('<span class="arrow">→ fallback →</span>');
+    const waivers=d.waivers.map(w=>`<li><code>${w.waiver_id}</code>: <strong>${w.waiver_state}</strong>
+      (build ${w.build_sha}, expires ${w.expires_at_unix}, revoked ${w.revoked})</li>`).join("");
+    $("receipt").innerHTML=`
+      <p class="${d.effective_status}"><strong>${ICON[d.effective_status]} ${d.effective_status}</strong>
+      (raw ${d.raw_status}) · <code>${d.reason_code}</code></p>
+      <div class="path">
+        <span class="node">${d.screen}</span><span class="arrow">→</span>
+        <span class="node">${d.key}</span><span class="arrow">→</span>
+        <span class="node ${bad?"bad":"ok"}">${d.variant_id?d.locale+" · "+d.category:"missing variant: "+d.locale+" · "+d.category}</span>
+        <span class="arrow">→ sample ${d.sample} →</span>
+        <span class="node">${d.target}</span>
+      </div>
+      <p>Variant text: ${d.variant_text?`<q>${d.variant_text}</q>`:"<em>none in catalog</em>"}</p>
+      <p>Font chain:</p><div class="path">${chain}</div>
+      <p>Cover hops: ${d.cover_hops===null?"—":d.cover_hops}</p>
+      <p>Uncovered codepoints: ${d.uncovered.length?
+        d.uncovered.map(u=>`<code>${u.hex}</code> ${u.char} (${u.name})`).join(", "):"none"}</p>
+      <p>Waivers:</p><ul>${waivers}</ul>`;
+  }catch(e){$("error").textContent="Explain failed: "+e.message}
+}
+$("load-fixes").onclick=async()=>{
+  $("fixes").innerHTML="<p>Rehearsing each fix in a transaction…</p>";
+  try{
+    const d=await getJSON(`/api/fixes?${ctx()}`);
+    $("fixes").innerHTML=d.fixes.map((f,i)=>`<div class="fix">
+      <strong>#${i+1} <code>${f.fix_id}</code></strong> · ${f.kind} · cost ${f.cost}<br>
+      Decision: <strong>${f.decision}</strong> · restores ${f.restored_journeys.length}
+      (${f.restored_journeys.join(", ")||"none"}) · regressions ${f.regressions.length}
+      (${f.regressions.join(", ")||"none"}) · oracle match ${f.oracle_match} · ${f.elapsed_ms} ms
+      <br><button data-fix="${f.fix_id}">Rehearse &amp; rollback</button>
+      <span id="out-${f.fix_id}" aria-live="polite"></span></div>`).join("");
+    for(const b of document.querySelectorAll("[data-fix]"))b.onclick=async()=>{
+      const out=$("out-"+b.dataset.fix);out.textContent=" rehearsing…";
+      try{
+        const r=await fetch("/api/rehearse",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({fix_id:b.dataset.fix,
+            now_unix:T0+Number($("clock").value),build_sha:$("build").value})});
+        const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+        out.textContent=` ${d.decision}; restored ${d.restored_journeys.join(", ")||"none"}; `+
+          `regressions ${d.regressions.length}; rolled back ${d.rolled_back}; `+
+          `store unchanged ${d.after_equals_before} (${d.counts_before} → ${d.counts_after})`;
+      }catch(e){out.textContent=" failed: "+e.message}
+    };
+  }catch(e){$("fixes").innerHTML=`<p class="err">Fix ranking failed: ${e.message}</p>`}
+};
+$("clock").onchange=load;$("build").onchange=load;
+$("cypher-drawer").addEventListener("toggle",async e=>{
+  if(!e.target.open||$("cypher").dataset.done)return;
+  try{const d=await getJSON("/api/cypher");
+    $("cypher").textContent="-- queries/gate_journeys.cypher\n"+d.gate_journeys+
+      "\n-- queries/waiver_audit.cypher\n"+d.waiver_audit;
+    $("cypher").dataset.done="1";
+  }catch(err){$("cypher").textContent="Failed: "+err.message}
+});
+load().then(()=>explain("j-mr-2-android"));
+</script>
+</body>
+</html>

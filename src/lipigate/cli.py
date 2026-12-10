@@ -100,6 +100,10 @@ def main(argv=None):
                           f"{r['locale']} cat={r['category']:6} target={r['target']:16} {r['reason_code']}")
                 print(f"\n{summ}  gate_ms={ms:.2f}  PASS scope: CLDR plural + target cmap; visual UNKNOWN")
             blocked = summ["FAIL"] or (args.fail_on_unknown and summ["UNKNOWN"])
+            if not args.json:
+                print("exit 1 = BLOCKED (gate ran; findings above — not a crash; "
+                      "`make gate` wraps this as make Error 1)" if blocked
+                      else "exit 0 = not blocked (UNKNOWN/WAIVED still need a human)")
             return 1 if blocked else 0
         if args.cmd == "explain":
             out = store.explain(conn, catalog, args.journey, args.now_unix)
@@ -148,11 +152,22 @@ def demo(db, catalog):
     with store.open_store(db, read_only=True) as conn:
         rows, ms = store.gate_rows(conn, catalog)
         print("S1-S4 gate:", store.summary(rows), f"({ms:.2f} ms Cypher)")
-        for jid in ("j-mr-2-android", "j-pl-1_0-web", "j-ar-11-android",
-                    "j-mr-notif-2-kiosk", "j-mr-notif-2-desktop"):
-            r = store.explain(conn, catalog, jid)
-            print(f"  {r['effective_status']:8} {jid:26} cat={r['category']:6} {r['reason_code']}"
-                  + (f" uncovered={[u['hex'] for u in r['uncovered'][:4]]}" if r["uncovered"] else ""))
+        problems = [r for r in rows if r["effective_status"] != "PASS"]
+        order = {"FAIL": 0, "WAIVED": 1, "UNKNOWN": 2}
+        problems.sort(key=lambda r: (order[r["effective_status"]], r["journey_id"]))
+        print(f"  all {len(problems)} problem journeys "
+              f"(FAIL/WAIVED/UNKNOWN — nothing hidden):")
+        for row in problems:
+            r = store.explain(conn, catalog, row["journey_id"])
+            print(f"  {r['effective_status']:8} {r['journey_id']:26} "
+                  f"{r['screen']} -> {r['key']} sample={r['sample']} "
+                  f"{r['locale']} cat={r['category']:6} target={r['target']:16} "
+                  f"{r['reason_code']}"
+                  + (f" waivers={r['waiver_ids']}" if r["waiver_ids"] else "")
+                  + (f" uncovered={[u['hex'] for u in r['uncovered'][:4]]}"
+                     + (f"+{len(r['uncovered']) - 4} more"
+                        if len(r["uncovered"]) > 4 else "")
+                     if r["uncovered"] else ""))
         print("\nS5 waivers at T0:", [(w["waiver_id"], w["waiver_state"])
                                       for w in store.waivers(conn, catalog)])
         print("S5 waivers at T0+60m (expiry):",

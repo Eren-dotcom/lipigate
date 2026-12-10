@@ -132,6 +132,15 @@ def heal(db, catalog, now_unix=None, build_sha=None, out_db=None, max_rounds=20,
 def pr_comment(report, before_rows):
     b, a = report["before"], report["after"]
     lines = ["## LipiGate heal report", "",
+             "> **Original store NOT modified** — heal worked on a copy; "
+             "nothing below is applied until a human lands it as a reviewed diff."]
+    if a["UNKNOWN"]:
+        lines.append(f"> **{a['UNKNOWN']} UNKNOWN remain: human decision required, "
+                     "do not merge** — REVIEW is not PASS; UNKNOWN is a block, "
+                     "not a warning.")
+    if a["FAIL"]:
+        lines.append(f"> **{a['FAIL']} FAIL remain: do not merge.**")
+    lines += ["",
              f"Gate before: **{b['verdict']}** — {b['PASS']} PASS · {b['FAIL']} FAIL · "
              f"{b['WAIVED']} WAIVED · {b['UNKNOWN']} UNKNOWN",
              f"Gate after: **{a['verdict']}** — {a['PASS']} PASS · {a['FAIL']} FAIL · "

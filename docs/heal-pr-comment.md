@@ -23,7 +23,7 @@ Gate after: **REVIEW** — 27 PASS · 0 FAIL · 0 WAIVED · 2 UNKNOWN
 3. `FIX-add-ar-two` (ADD_VARIANT) — restores j-ar-2-android
 4. `FIX-add-ar-zero` (ADD_VARIANT) — restores j-ar-0-android
 5. `FIX-add-deva-fallback-kiosk` (ADD_FALLBACK_EDGE) — restores j-mr-notif-2-kiosk
-6. `FIX-add-arabic-fallback-kiosk` (ADD_FALLBACK_EDGE) — restores j-ar-3-kiosk
+6. `FIX-add-arabic-fallback-kiosk` (ADD_FALLBACK_EDGE) — restores j-ar-3-kiosk — requires FIX-add-deva-fallback-kiosk first (verified in sequence, not standalone)
 7. `FIX-add-pl-other` (ADD_VARIANT) — restores j-pl-1_0-web
 
 ### Patch (variant diff; `TODO_TRANSLATE` = human must translate)

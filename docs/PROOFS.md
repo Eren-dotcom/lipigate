@@ -27,7 +27,7 @@ node v24.22.1
 - Where: `tests/test_lipigate.py` (plural lexemes, ICU fail-closed, Cypher==oracle, waiver boundary/revoked, rollback+reopen, regression rejection, HarfBuzz, parity)
 
 ```text
-71 passed in 89.71s (0:01:29)
+73 passed in 89.71s (0:01:29)
 ```
 
 ## Frozen eval cases are byte-identical to the recorded hash

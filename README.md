@@ -59,7 +59,7 @@ see Limits).
 |---|---|---|
 | Frozen eval (22 cases, hashed before fix-ranking) | **21/21** vs key coverage 8/21, flat lints 11/21 | [`eval/results.md`](eval/results.md) |
 | Heal loop on GlobeCart | FAIL **7 → 0**, 0 regressions, original store untouched | [`docs/heal-pr-comment.md`](docs/heal-pr-comment.md) |
-| Tests vs real Relate | **71 passed** (Cypher == oracle, rollback, parity) | [`docs/PROOFS.md`](docs/PROOFS.md) |
+| Tests vs real Relate | **73 passed** (Cypher == oracle, rollback, parity) | [`docs/PROOFS.md`](docs/PROOFS.md) |
 | WASM demo == Python gate | 29/29 rows match | `make verify-wasm`, [`docs/PROOFS.md`](docs/PROOFS.md) |
 | Scale (synthetic catalog) | **5,000 keys × 4 locales / 32,000 journeys** gated (chunked Cypher), 345s wall, 342 MiB peak; 5,000-entry run 72s | [`docs/scale-proof-5000keys.json`](docs/scale-proof-5000keys.json), [`docs/scale-proof.json`](docs/scale-proof.json) |
 | Demo video | 108.8s, Kokoro narration, burned captions | [`docs/assets/lipigate-demo.mp4`](docs/assets/lipigate-demo.mp4) |

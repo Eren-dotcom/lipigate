@@ -184,8 +184,7 @@ def eval_card(ev):
         d.text((1120, y), str(m["unknown"]), font=font("mono", 25), fill=MUTED)
         y += 50
     d.text((56, y + 18),
-           f"Gate latency: median {ev['gate_ms_median_of_20']:.2f} ms over 20 runs · "
-           f"store {ev['store']['nodes']} nodes / {ev['store']['relationships']} rels · "
+           f"Store {ev['store']['nodes']} nodes / {ev['store']['relationships']} rels · "
            "F21 shaping + F22 rehearsal: PASS",
            font=font("sans", 22), fill=MUTED)
     footer(d, "Source: eval/out/results.json (eval/run_eval.py) · frozen sha256 "

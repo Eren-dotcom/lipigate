@@ -170,8 +170,7 @@ with store.open_store(store.DB, read_only=True) as conn:
 section("Cypher gate latency over all journeys (20 read-only runs)",
         "store.gate_rows() x20 on data/lipigate.rl (read-only)",
         f"journeys: {len(rows)}\nmedian: {statistics.median(lat):.2f} ms\n"
-        f"min: {min(lat):.2f} ms\nmax: {max(lat):.2f} ms\n"
-        f"eval-reported median: {eval_json.get('gate_ms_median_of_20')} ms",
+        f"min: {min(lat):.2f} ms\nmax: {max(lat):.2f} ms",
         "`queries/gate_journeys.cypher`, `src/lipigate/store.py`")
 
 # --- scale (synthetic, recorded run; regenerate via scripts/scale_proof.py) --

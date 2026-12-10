@@ -1,5 +1,8 @@
 ## LipiGate heal report
 
+> **Original store NOT modified** — heal worked on a copy; nothing below is applied until a human lands it as a reviewed diff.
+> **2 UNKNOWN remain: human decision required, do not merge** — REVIEW is not PASS; UNKNOWN is a block, not a warning.
+
 Gate before: **BLOCKED** — 19 PASS · 7 FAIL · 1 WAIVED · 2 UNKNOWN
 Gate after: **REVIEW** — 27 PASS · 0 FAIL · 0 WAIVED · 2 UNKNOWN
 

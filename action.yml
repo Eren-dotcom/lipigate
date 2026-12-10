@@ -1,0 +1,74 @@
+name: LipiGate
+description: >-
+  Connected-context release gate for translations: CLDR plural category x
+  font fallback chain x build waiver, in Relate. Fails the PR when a
+  journey is FAIL and prints a heal report your coding agent can act on.
+branding:
+  icon: globe
+  color: purple
+inputs:
+  catalog-dir:
+    description: Directory of {locale}.json files (flat key -> ICU pattern). Empty = gate the bundled GlobeCart store.
+    required: false
+    default: ""
+  target:
+    description: Runtime target whose font fallback chain to check against.
+    required: false
+    default: android-inapp
+  fail-on-unknown:
+    description: Also fail on UNKNOWN (unprofiled font / unsupported ICU).
+    required: false
+    default: "false"
+outputs:
+  verdict:
+    description: BLOCKED, REVIEW or CLEAR
+    value: ${{ steps.gate.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install LipiGate (pinned)
+      shell: bash
+      run: pip install -r "${{ github.action_path }}/requirements.lock"
+    - name: Gate translations
+      id: gate
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        CATALOG_DIR: ${{ inputs.catalog-dir }}
+        TARGET: ${{ inputs.target }}
+        FAIL_ON_UNKNOWN: ${{ inputs.fail-on-unknown }}
+      run: |
+        set +e
+        if [ -n "$CATALOG_DIR" ]; then
+          python -m lipigate.cli check "$CATALOG_DIR" --target "$TARGET" \
+            $([ "$FAIL_ON_UNKNOWN" = "true" ] && echo --fail-on-unknown) \
+            | tee lipigate-gate.txt
+        else
+          python -m lipigate.cli gate | tee lipigate-gate.txt
+        fi
+        code=${PIPESTATUS[0]}
+        if grep -q "'verdict': 'BLOCKED'" lipigate-gate.txt; then
+          echo "verdict=BLOCKED" >> "$GITHUB_OUTPUT"
+        elif grep -q "'verdict': 'REVIEW'" lipigate-gate.txt; then
+          echo "verdict=REVIEW" >> "$GITHUB_OUTPUT"
+        else
+          echo "verdict=CLEAR" >> "$GITHUB_OUTPUT"
+        fi
+        {
+          echo "## LipiGate gate"
+          echo '```'
+          cat lipigate-gate.txt
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
+    - name: Heal report (verified fixes, original store untouched)
+      if: always()
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+      run: |
+        python -m lipigate.cli heal --pr-comment lipigate-heal.md || true
+        cat lipigate-heal.md >> "$GITHUB_STEP_SUMMARY"

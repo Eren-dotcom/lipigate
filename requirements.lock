@@ -1,0 +1,8 @@
+babel==2.19.0
+fonttools==4.69.1
+relate-db==1.6.0
+uharfbuzz==0.57.0
+pytest==8.3.4
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0

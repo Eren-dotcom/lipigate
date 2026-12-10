@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lipigate"
+version = "0.1.0"
+description = "Zero-key multilingual release gate: Cypher traces message -> CLDR plural -> glyph -> font fallback -> build waiver"
+requires-python = ">=3.11"
+dependencies = ["relate-db==1.6.0", "babel==2.19.0", "fonttools==4.69.1"]
+
+[project.optional-dependencies]
+shaping = ["uharfbuzz==0.57.0"]
+dev = ["pytest==8.3.4", "uharfbuzz==0.57.0"]
+
+[project.scripts]
+lipigate = "lipigate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

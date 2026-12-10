@@ -83,7 +83,7 @@ False CLEAR = expected FAIL, predicted PASS/WAIVED. False BLOCK = expected PASS,
 - F21 shaping: TinyLatin .notdef=True, NotoSansDevanagari .notdef=False -> PASS
 - F22 rehearsal: REJECTED_REGRESSION, regressions=['j-ar-pay-android'], oracle_match=True, rollback restores store=True -> PASS
 - Store: 207 nodes, 441 relationships, 339968 bytes (`data/lipigate.rl`)
-- Cypher gate latency: median 61.18 ms over 20 runs
+- Cypher gate latency: printed by the run (median of 20), not persisted — volatile numbers stay out of tracked files
 
 ## Reading the baselines
 

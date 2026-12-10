@@ -1,0 +1,13 @@
+{
+  "package": "@relate/relate-wasm",
+  "version": "1.6.0",
+  "license": "Apache-2.0",
+  "present": true,
+  "files": {
+    "relate.js": "34042ab1c6f0932ab43e2ea35934869a0e7601f980c292d936b4031311d396df",
+    "relate_bg.wasm": "6f8fbec6a0d2cbd472ca7d035263055931bed21b054c5f26ba77e65c8048e23f",
+    "trap.js": "b2f6ff97766abf4c40de821569d7c6bb3397d15ce63b371744d1ba67f76b9e45",
+    "envelope.js": "d8f6cc32068bc491d51b490cc07f3c7b91fa01af271cdcc0233d0a8939c32f7c",
+    "snippets/relate-wasm-790feba5c64d2149/js/opfs.js": "493a1c8d8a761ead191addd9701a2dd15276db250cda2323ad3659c1c9c7474e"
+  }
+}

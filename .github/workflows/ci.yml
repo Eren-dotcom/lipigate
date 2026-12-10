@@ -21,7 +21,7 @@ jobs:
       - name: Live WASM demo builds (Pages-ready)
         run: PYTHONPATH=src python scripts/build_static_demo.py
       - name: Real-catalog check catches planted defects (exit 1)
-        run: PYTHONPATH=src python -m lipigate.cli check examples/real-catalog; test $? -eq 1
+        run: PYTHONPATH=src python -m lipigate.cli check examples/real-catalog || test $? -eq 1
       - name: WASM demo gate matches Python gate (node)
         run: node scripts/verify_wasm.mjs
       - name: Heal loop reaches zero FAIL

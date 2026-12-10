@@ -52,3 +52,26 @@ def test_eval_write_if_changed(tmp_path):
     assert mod.write_if_changed(f, "same\n") is False
     assert f.stat().st_mtime_ns == mtime
     assert mod.write_if_changed(f, "changed\n") is True
+
+
+def test_rehearse_no_effect_hint_names_unreachable_from_font():
+    # Standalone, noto-deva is unreachable on linux-kiosk-min, so the
+    # arabic edge is a no-op — the receipt must explain, not just reject.
+    receipt = store.rehearse(store.DB, load_catalog(),
+                             "FIX-add-arabic-fallback-kiosk")
+    assert receipt["decision"] == "REJECTED_NO_EFFECT"
+    assert "from-font 'noto-deva' is unreachable on target 'linux-kiosk-min'" \
+        in receipt["hint"]
+    assert "apply FIX-add-deva-fallback-kiosk first" in receipt["hint"]
+    assert "verified in sequence, not standalone" in receipt["hint"]
+
+
+def test_heal_annotates_order_dependent_fix(tmp_path):
+    from lipigate.heal import heal
+    report = heal(store.DB, load_catalog(), out_db=tmp_path / "healed.rl")
+    by_id = {f["fix_id"]: f for f in report["applied"]}
+    arabic = by_id["FIX-add-arabic-fallback-kiosk"]
+    assert arabic["requires"] == "FIX-add-deva-fallback-kiosk"
+    assert by_id["FIX-add-deva-fallback-kiosk"]["requires"] is None
+    assert ("requires FIX-add-deva-fallback-kiosk first "
+            "(verified in sequence, not standalone)") in report["pr_comment"]

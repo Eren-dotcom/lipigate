@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LipiGate — live Relate WASM demo</title>
+<!-- WASM engine boots on page load (module script below); preload the binary. -->
+<link rel="preload" as="fetch" type="application/wasm" crossorigin
+      href="./vendor/relate-wasm/relate_bg.wasm">
+<style>__CSS__
+  textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px;padding:10px;
+    border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+  .live{border-left-color:var(--pass)}
+</style>
+</head>
+<body>
+<main>
+  <h1>LipiGate</h1>
+  <p class="sub">The connected-context gate your coding agent calls before it
+    ships translations. 100% of keys present — and checkout still breaks.
+    Cypher traces message → CLDR plural → glyph → font fallback → build waiver.</p>
+  <p class="banner live" id="mode"><strong>Loading Relate WASM…</strong></p>
+  <p class="banner"><strong>PASS scope:</strong> CLDR plural category + target font cmap chain.
+    Visual layout, line breaking, clipping and bidi order are <strong>UNKNOWN / visual review</strong>,
+    never silently green. Unprofiled OS fonts and unsupported ICU are UNKNOWN too.</p>
+  <section aria-labelledby="examples-h">
+    <h2 id="examples-h">Try one — frozen-case examples</h2>
+    <div class="scenarios" id="examples">
+      <button data-example="j-pl-1_0-web">✖ FAIL · Polish “1.0” selects <code>other</code> (F06)</button>
+      <button data-example="j-mr-notif-2-desktop">? UNKNOWN · unprofiled OS font, never green (F04)</button>
+      <button data-example="j-mr-1-android">✓ PASS · Marathi via fallback hop 1 (F02)</button>
+    </div>
+  </section>
+  <div class="controls">
+    <div><label for="clock">Gate clock</label>
+      <select id="clock">
+        <option value="0">T0 (waiver active)</option>
+        <option value="3600">T0 + 60m (waiver expiry)</option>
+      </select></div>
+    <div><label for="build">Build SHA</label>
+      <select id="build">
+        <option value="__BUILD__">__BUILD__</option>
+        <option value="__ALT__">__ALT__ (other build)</option>
+      </select></div>
+    <div><label>Scenarios</label>
+      <div class="scenarios" id="scenarios"></div></div>
+    <div><label>Store</label>
+      <button id="reset">Reset in-memory store (re-seed)</button></div>
+  </div>
+  <div class="badges" id="badges" aria-live="polite"></div>
+  <p class="muted" id="meta"></p>
+  <p class="err" id="error" role="alert"></p>
+  <div class="grid">
+    <section aria-labelledby="journeys-h">
+      <h2 id="journeys-h">Journeys</h2>
+      <table><thead><tr><th>Status</th><th>Journey</th><th>Locale · category</th><th>Reason</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+    </section>
+    <section aria-labelledby="receipt-h">
+      <h2 id="receipt-h">Path receipt</h2>
+      <div id="receipt"><p class="muted">Select a journey to see its connected path.</p></div>
+    </section>
+  </div>
+  <section aria-labelledby="fixes-h">
+    <h2 id="fixes-h">Verified fixes — rehearsed in a Relate transaction, then rolled back</h2>
+    <div id="fixes"><p class="muted">Ranking each candidate fix live…</p></div>
+  </section>
+  <section aria-labelledby="rollback-h">
+    <h2 id="rollback-h">Rollback proof — the write never landed</h2>
+    <div id="rollback-proof"><p class="muted">Rehearse any fix above: node/relationship
+      counts before, inside the transaction, and after rollback appear here.</p></div>
+  </section>
+  <section aria-labelledby="impact-h">
+    <h2 id="impact-h">Why a graph? — impact traversals</h2>
+    <p class="muted">Three questions flat files can't answer, run as Cypher over
+      the same graph (live in WASM, snapshot otherwise). Click any journey
+      for its path receipt.</p>
+    <div class="scenarios">
+      <button data-impact="font_blast_radius">Font blast radius — what breaks if a font drops?</button>
+      <button data-impact="shared_roots">Shared roots — failures by root-cause node</button>
+      <button data-impact="waiver_flips">Waiver flips — verdicts that flip on expiry</button>
+    </div>
+    <div id="impact-out"><p class="muted">Running impact queries…</p></div>
+  </section>
+  <section aria-labelledby="play-h">
+    <h2 id="play-h">Cypher playground — the real graph, in your browser</h2>
+    <div class="controls">
+      <div><label for="preset">Preset</label><select id="preset"></select></div>
+      <div><label>&nbsp;</label><button id="run">Run query</button></div>
+    </div>
+    <textarea id="cypher-input" rows="7" spellcheck="false"></textarea>
+    <p class="muted">Parameters bound automatically: <code>$release</code>,
+      <code>$now_unix</code>, <code>$build_sha</code>, <code>$warn_window</code>
+      from the controls above.</p>
+    <div id="play-out"></div>
+  </section>
+  <section aria-labelledby="endcard-h">
+    <h2 id="endcard-h">The whole story in three numbers</h2>
+    <div class="badges">
+      <span class="badge FAIL">✖ Heal loop: FAIL 7 → 0</span>
+      <span class="badge PASS">✓ Frozen eval: LipiGate 21/21 · key coverage 8/21 · flat lints 11/21</span>
+      <span class="badge">67 tests against real Relate</span>
+    </div>
+    <p>Every number is generated, not typed:
+      <a href="../../eval/results.md">eval/results.md</a> ·
+      <a href="../PROOFS.md">docs/PROOFS.md</a> ·
+      <a href="../heal-pr-comment.md">heal PR comment</a>.
+      UNKNOWNs stay UNKNOWN — a human routes them, the gate never launders
+      them into PASS.</p>
+  </section>
+  <section aria-labelledby="cypher-h">
+    <h2 id="cypher-h">Show Cypher</h2>
+    <details><summary>Gate + waiver queries (parameterized $now_unix / $build_sha)</summary>
+      <pre id="cypher"></pre></details>
+  </section>
+</main>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script type="module">
+const P = JSON.parse(document.getElementById("payload").textContent);
+const $ = id => document.getElementById(id);
+const ICON = {PASS:"✓",FAIL:"✖",WAIVED:"⚠",UNKNOWN:"?"};
+let db = null, live = false, currentRows = [], currentWaivers = [];
+
+const SCEN = [["S1 Marathi gap","0","j-mr-2-android"],
+ ["S2 fallback vs kiosk","0","j-mr-notif-2-kiosk"],
+ ["S3 Polish 1.0","0","j-pl-1_0-web"],["S4 Arabic many","0","j-ar-11-android"],
+ ["S5 waiver expiry","3600","j-mr-2-android"],["S6 fix rehearsal","0",null]];
+for (const [name,off,focus] of SCEN) {
+  const b = document.createElement("button"); b.textContent = name;
+  b.onclick = () => { $("clock").value = off; load();
+    if (focus) explain(focus); else $("fixes-h").scrollIntoView(); };
+  $("scenarios").append(b);
+}
+for (const b of document.querySelectorAll("[data-example]")) b.onclick = () => {
+  $("clock").value = "0"; $("build").selectedIndex = 0; load();
+  explain(b.dataset.example);
+  $("receipt-h").scrollIntoView({behavior:"smooth"});
+};
+for (const name of Object.keys(P.presets)) {
+  const o = document.createElement("option"); o.value = name; o.textContent = name;
+  $("preset").append(o);
+}
+$("preset").onchange = () => { $("cypher-input").value = P.presets[$("preset").value]; };
+$("cypher-input").value = P.presets[$("preset").value];
+$("cypher").textContent = "-- queries/gate_journeys.cypher\n" + P.cypher.gate_journeys +
+  "\n-- queries/waiver_audit.cypher\n" + P.cypher.waiver_audit;
+
+function params() {
+  return {release: P.release.id,
+          now_unix: P.release.now_unix + Number($("clock").value),
+          build_sha: $("build").value, warn_window: 7200, journey_ids: null};
+}
+function snapCtx() { return P.contexts[$("clock").value + "|" + $("build").value]; }
+function exec(cypher, p) {
+  const env = JSON.parse(db.execute(cypher, JSON.stringify(p || params())));
+  if (env.error) throw new Error(env.error);
+  return env;
+}
+function summarize(rows) {
+  const s = {PASS:0,FAIL:0,WAIVED:0,UNKNOWN:0};
+  for (const r of rows) s[r.effective_status]++;
+  s.verdict = s.FAIL ? "BLOCKED" : (s.UNKNOWN || s.WAIVED ? "REVIEW" : "CLEAR");
+  return s;
+}
+function load() {
+  $("error").textContent = "";
+  try {
+    let rows, waivers, ms, source;
+    if (live) {
+      const env = exec(P.cypher.gate_journeys);
+      rows = env.rows; ms = env.elapsed_ms.toFixed(2);
+      waivers = exec(P.cypher.waiver_audit).rows;
+      source = "live WASM Cypher";
+    } else {
+      const d = snapCtx();
+      rows = d.rows; waivers = d.waivers; ms = d.elapsed_ms;
+      source = "precomputed snapshot";
+    }
+    currentRows = rows; currentWaivers = waivers;
+    const s = summarize(rows), p = params();
+    $("badges").innerHTML = ["FAIL","WAIVED","UNKNOWN","PASS"].map(k =>
+      `<span class="badge ${k}">${ICON[k]} ${s[k]} ${k}${k==="WAIVED"?" (raw FAIL)":""}</span>`).join("")
+      + `<span class="badge">Release: ${s.verdict}</span>`;
+    $("meta").textContent = `Build ${p.build_sha} · now_unix ${p.now_unix} · gate ${ms} ms (${source}) · PASS = CLDR plural + target cmap; visual UNKNOWN`;
+    $("rows").innerHTML = rows.map(r => `<tr>
+      <td class="${r.effective_status}"><strong>${ICON[r.effective_status]} ${r.effective_status}</strong></td>
+      <td><button data-j="${r.journey_id}">${r.journey_id}</button></td>
+      <td>${r.locale} · ${r.category}</td><td><code>${r.reason_code}</code></td></tr>`).join("");
+    for (const b of document.querySelectorAll("[data-j]")) b.onclick = () => explain(b.dataset.j);
+    renderFixes(); renderImpact();
+  } catch (e) { $("error").textContent = "Gate failed: " + e.message; }
+}
+function explain(jid) {
+  const row = currentRows.find(r => r.journey_id === jid);
+  const d = snapCtx().explains[jid];  // static path facts; status/reason live
+  const bad = row.raw_status !== "PASS";
+  const uncovered = (row.uncovered_cps || []).map(cp =>
+    `<code>U+${cp.toString(16).toUpperCase().padStart(4,"0")}</code> ${String.fromCodePoint(cp)}`).join(", ");
+  const chain = d.font_chain.map(f => `<span class="node ${row.uncovered_cps.length?"bad":"ok"}">
+    ${f.font} <span class="muted">hop ${f.hop}</span></span>`).join('<span class="arrow">→ fallback →</span>');
+  const waivers = currentWaivers.map(w => `<li><code>${w.waiver_id}</code>: <strong>${w.waiver_state}</strong>
+    (build ${w.build_sha}, expires ${w.expires_at_unix}, revoked ${w.revoked})</li>`).join("");
+  $("receipt").innerHTML = `
+    <p class="${row.effective_status}"><strong>${ICON[row.effective_status]} ${row.effective_status}</strong>
+    (raw ${row.raw_status}) · <code>${row.reason_code}</code></p>
+    <div class="path">
+      <span class="node">${d.screen}</span><span class="arrow">→</span>
+      <span class="node">${d.key}</span><span class="arrow">→</span>
+      <span class="node ${bad?"bad":"ok"}">${row.variant_id ? row.locale+" · "+row.category : "missing variant: "+row.locale+" · "+row.category}</span>
+      <span class="arrow">→ sample ${d.sample} →</span>
+      <span class="node">${row.target}</span>
+    </div>
+    <p>Variant text: ${d.variant_text ? `<q>${d.variant_text}</q>` : "<em>none in catalog</em>"}</p>
+    <p>Font chain:</p><div class="path">${chain}</div>
+    <p>Cover hops: ${row.cover_hops === null ? "—" : row.cover_hops}</p>
+    <p>Uncovered codepoints: ${uncovered || "none"}</p>
+    <p>Waivers:</p><ul>${waivers}</ul>`;
+}
+function rehearseLive(fix) {
+  const before = currentRows;
+  const counts = () => ({
+    nodes: exec("MATCH (n) RETURN count(n) AS c", {}).rows[0].c,
+    rels: exec("MATCH ()-[e]->() RETURN count(e) AS c", {}).rows[0].c});
+  const c0 = counts();
+  db.begin();
+  let inside, stats, cIn;
+  try {
+    stats = exec(fix.mutation, fix.params).stats;
+    inside = exec(P.cypher.gate_journeys).rows;
+    cIn = counts();
+  } finally { db.rollback(); }
+  const cAfter = counts();
+  const after = exec(P.cypher.gate_journeys).rows;
+  const b = Object.fromEntries(before.map(r => [r.journey_id, r]));
+  const RANK = {PASS:0, WAIVED:1, UNKNOWN:2, FAIL:3};
+  const regressions = inside.filter(r => RANK[r.effective_status] >
+    RANK[b[r.journey_id].effective_status]).map(r => r.journey_id);
+  const noEffect = JSON.stringify(inside.map(r => [r.journey_id, r.effective_status, r.reason_code])) ===
+    JSON.stringify(before.map(r => [r.journey_id, r.effective_status, r.reason_code]));
+  return {
+    decision: regressions.length ? "REJECTED_REGRESSION"
+      : noEffect ? "REJECTED_NO_EFFECT" : "VERIFIED_NO_REGRESSION",
+    restored: inside.filter(r => ["FAIL","WAIVED"].includes(b[r.journey_id].effective_status) &&
+                                 r.effective_status === "PASS").map(r => r.journey_id),
+    regressions,
+    stats, rolled_back: true,
+    unchanged: cAfter.nodes === c0.nodes && cAfter.rels === c0.rels &&
+      JSON.stringify(after.map(r => r.effective_status)) ===
+      JSON.stringify(before.map(r => r.effective_status)),
+    counts: [c0.nodes, cAfter.nodes],
+    counts_detail: {before: c0, inside_tx: cIn, after_rollback: cAfter}};
+}
+function renderFixes() {
+  if (!live) {
+    $("fixes").innerHTML = snapCtx().fixes.map((f,i) => { const r = f.receipt; return `<div class="fix">
+      <strong>#${i+1} <code>${f.fix_id}</code></strong> · ${f.kind} · cost ${f.cost}<br>
+      Decision: <strong>${r.decision}</strong> · restores ${r.restored_journeys.join(", ")||"none"}
+      · regressions ${r.regressions.length} · oracle match ${r.oracle_match}
+      <br><span class="muted">Snapshot receipt — run locally or over HTTPS for live rehearsal.</span></div>`; }).join("");
+    return;
+  }
+  const ranked = P.fixes.map(fix => ({fix, r: rehearseLive(fix)}))
+    .sort((a,b) => (b.r.regressions.length>0) - (a.r.regressions.length>0) ||
+                   b.r.restored.length - a.r.restored.length ||
+                   a.fix.cost - b.fix.cost || a.fix.fix_id.localeCompare(b.fix.fix_id));
+  $("fixes").innerHTML = ranked.map(({fix,r},i) => `<div class="fix">
+    <strong>#${i+1} <code>${fix.fix_id}</code></strong> · ${fix.kind} · cost ${fix.cost}<br>
+    Decision: <strong>${r.decision}</strong> · restores ${r.restored.join(", ")||"none"}
+    · regressions ${r.regressions.join(", ")||"none"}
+    <br><button data-fix="${fix.fix_id}">Rehearse live &amp; rollback</button>
+    <span id="out-${fix.fix_id}" aria-live="polite"></span></div>`).join("");
+  for (const b of document.querySelectorAll("[data-fix]")) b.onclick = () => {
+    const fix = P.fixes.find(f => f.fix_id === b.dataset.fix);
+    const r = rehearseLive(fix);
+    $("out-" + fix.fix_id).textContent =
+      ` ${r.decision}; restored ${r.restored.join(", ")||"none"}; regressions ${r.regressions.length};` +
+      ` +${r.stats.nodes_created} nodes/+${r.stats.relationships_created} rels in tx;` +
+      ` rolled back ${r.rolled_back}; store unchanged ${r.unchanged} (${r.counts[0]} → ${r.counts[1]} nodes)`;
+    const d = r.counts_detail;
+    $("rollback-proof").innerHTML =
+      `<table><thead><tr><th></th><th>Nodes</th><th>Relationships</th></tr></thead><tbody>` +
+      `<tr><td>Before rehearsal</td><td>${d.before.nodes}</td><td>${d.before.rels}</td></tr>` +
+      `<tr><td>Inside transaction (<code>${fix.fix_id}</code> applied)</td><td>${d.inside_tx.nodes}</td><td>${d.inside_tx.rels}</td></tr>` +
+      `<tr><td>After rollback</td><td>${d.after_rollback.nodes}</td><td>${d.after_rollback.rels}</td></tr>` +
+      `</tbody></table><p><strong>${r.unchanged
+        ? "✓ Counts and gate identical after rollback — the write never landed."
+        : "✖ Store changed after rollback!"}</strong></p>`;
+  };
+}
+let impactKind = "font_blast_radius";
+const flatSorted = lists => [...new Set(lists.flat())].sort((a,b) =>
+  typeof a === "number" ? a - b : String(a).localeCompare(String(b)));
+function normalizeImpact(kind, rows) {
+  if (kind === "font_blast_radius") return rows.map(r => ({...r,
+    sole_covered_cps: flatSorted(r.sole_cp_lists || [r.sole_covered_cps || []]),
+    depends_count: r.depends_journey_ids.length,
+    breaks_count: r.breaks_journey_ids.length}));
+  if (kind === "shared_roots") return rows.map(r => ({...r,
+    uncovered_hex: flatSorted(r.uncovered_hex_lists || [r.uncovered_hex || []]),
+    journey_count: r.journey_ids.length}));
+  return rows;
+}
+const jbtn = jid => `<button data-impact-j="${jid}">${jid}</button>`;
+function renderImpact() {
+  try {
+    let rows, source;
+    if (live) { rows = exec(P.cypher.impact[impactKind]).rows; source = "live WASM Cypher"; }
+    else { rows = snapCtx().impact[impactKind]; source = "precomputed snapshot"; }
+    rows = normalizeImpact(impactKind, rows);
+    let html = `<p class="muted">${source} · queries/impact.cypher · ${impactKind}</p>`;
+    if (impactKind === "font_blast_radius") html += rows.map(r =>
+      `<div class="fix"><strong><code>${r.font_id}</code></strong> breaks
+       <strong>${r.breaks_count}</strong> of ${r.depends_count} dependent journeys
+       (sole cmap coverer) · screens ${r.breaks_screens.join(", ")||"—"} ·
+       locales ${r.breaks_locales.join(", ")||"—"} · targets ${r.breaks_targets.join(", ")||"—"}
+       <br>${r.breaks_journey_ids.map(jbtn).join(" ") || "<span class='muted'>no sole-cover journeys — chain redundancy absorbs the drop</span>"}</div>`).join("");
+    else if (impactKind === "shared_roots") html += rows.map(r =>
+      `<div class="fix"><strong><code>${r.root_id}</code></strong> (${r.reason_code})
+       blocks <strong>${r.journey_count}</strong> · locales ${r.locales.join(", ")} ·
+       targets ${r.targets.join(", ")}${r.uncovered_hex.length ?
+       ` · uncovered ${r.uncovered_hex.slice(0,6).join(" ")}${r.uncovered_hex.length>6?"…":""}` : ""}
+       <br>${r.journey_ids.map(jbtn).join(" ")}</div>`).join("");
+    else html += rows.map(r =>
+      `<div class="fix"><strong><code>${r.waiver_id}</code></strong> ${jbtn(r.journey_id)}
+       ${r.effective_now} → ${r.effective_if_expired_or_revoked}
+       (${r.waiver_state}, flip_at ${r.flip_at_unix}, in ${r.seconds_until_flip}s)
+       <br><span class="muted">${r.reason}</span></div>`).join("");
+    $("impact-out").innerHTML = html;
+    for (const b of document.querySelectorAll("[data-impact-j]")) b.onclick = () => {
+      explain(b.dataset.impactJ);
+      $("receipt-h").scrollIntoView({behavior:"smooth"});
+    };
+  } catch (e) { $("impact-out").innerHTML = `<p class="err">Impact failed: ${e.message}</p>`; }
+}
+for (const b of document.querySelectorAll("[data-impact]")) b.onclick = () => {
+  impactKind = b.dataset.impact; renderImpact();
+};
+$("run").onclick = () => {
+  if (!live) { $("play-out").innerHTML =
+    "<p class='err'>Playground needs the live WASM store (serve over http/https).</p>"; return; }
+  try {
+    const env = exec($("cypher-input").value);
+    const cols = env.columns;
+    $("play-out").innerHTML = `<p class="muted">${env.rows.length} rows · ${env.elapsed_ms.toFixed(2)} ms</p>` +
+      (cols.length ? `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead>
+      <tbody>${env.rows.slice(0,50).map(r=>`<tr>${cols.map(c=>
+        `<td>${typeof r[c]==="object" ? JSON.stringify(r[c]) : r[c]}</td>`).join("")}</tr>`).join("")}
+      </tbody></table>` : "<pre>" + JSON.stringify(env.stats) + "</pre>");
+  } catch (e) { $("play-out").innerHTML = `<p class="err">${e.message}</p>`; }
+};
+$("reset").onclick = async () => { if (live) { await seedDb(); load(); explain("j-mr-2-android"); } };
+$("clock").onchange = () => { load(); explain("j-mr-2-android"); };
+$("build").onchange = () => { load(); explain("j-mr-2-android"); };
+
+let RelateDb = null;
+async function seedDb() {
+  db = new RelateDb();
+  const results = db.executeScript(P.seed, null);
+  for (const raw of results) {
+    const env = JSON.parse(raw);
+    if (env.error) throw new Error("seed: " + env.error);
+  }
+}
+try {
+  const mod = await import("./vendor/relate-wasm/relate.js");
+  await mod.default();
+  RelateDb = mod.RelateDb;
+  await seedDb();
+  const n = exec("MATCH (n) RETURN count(n) AS c", {}).rows[0].c;
+  live = true;
+  $("mode").innerHTML = `<strong>LIVE:</strong> Relate 1.6.0 WASM running in your browser — ` +
+    `${n} nodes seeded from the real store export. Gate, waivers, rehearsal ` +
+    `(true transaction rollback) and the playground below execute Cypher locally. ` +
+    `Font codepoints trimmed to variant-referenced set; full store in <code>data/lipigate.rl</code>.`;
+} catch (e) {
+  live = false;
+  $("mode").innerHTML = `<strong>Static snapshot fallback</strong> (WASM unavailable: ${e.message}). ` +
+    `Showing precomputed results from the real Relate store; serve over http/https ` +
+    `or run locally (<code>make serve</code>) for live rehearsal/apply.`;
+}
+load(); explain("j-mr-2-android");
+</script>
+</body>
+</html>

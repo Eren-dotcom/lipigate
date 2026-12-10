@@ -1,0 +1,352 @@
+{
+  "frozen_cases_sha256": "99c1078bbfb602bbb144f4513b31bca20d7eb8a191dcbedc11af9632df430bb8",
+  "instances": 21,
+  "methods": {
+    "B0 key coverage": {
+      "exact": 8,
+      "total": 21,
+      "false_clear": 9,
+      "false_block": 0,
+      "unknown": 0,
+      "misses": [
+        {
+          "case": "F01",
+          "journey": "j-mr-2-android",
+          "expected": "WAIVED",
+          "got": "PASS"
+        },
+        {
+          "case": "F03",
+          "journey": "j-mr-notif-2-kiosk",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F04",
+          "journey": "j-mr-notif-2-desktop",
+          "expected": "UNKNOWN",
+          "got": "PASS"
+        },
+        {
+          "case": "F06",
+          "journey": "j-pl-1_0-web",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F09",
+          "journey": "j-ar-11-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F10",
+          "journey": "j-ar-0-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F12",
+          "journey": "j-ar-3-kiosk",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F15",
+          "journey": "j-mr-offer-2-android",
+          "expected": "UNKNOWN",
+          "got": "PASS"
+        },
+        {
+          "case": "F16",
+          "journey": "j-mr-0-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F17",
+          "journey": "j-mr-2-android",
+          "expected": "WAIVED",
+          "got": "PASS"
+        },
+        {
+          "case": "F18",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F19",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F20",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        }
+      ]
+    },
+    "B1 flat lints": {
+      "exact": 11,
+      "total": 21,
+      "false_clear": 0,
+      "false_block": 6,
+      "unknown": 0,
+      "misses": [
+        {
+          "case": "F01",
+          "journey": "j-mr-2-android",
+          "expected": "WAIVED",
+          "got": "FAIL"
+        },
+        {
+          "case": "F02",
+          "journey": "j-mr-1-android",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F04",
+          "journey": "j-mr-notif-2-desktop",
+          "expected": "UNKNOWN",
+          "got": "FAIL"
+        },
+        {
+          "case": "F05",
+          "journey": "j-pl-1-web",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F07",
+          "journey": "j-pl-2-web",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F08",
+          "journey": "j-pl-11-web",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F11",
+          "journey": "j-ar-100-android",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F15",
+          "journey": "j-mr-offer-2-android",
+          "expected": "UNKNOWN",
+          "got": "PASS"
+        },
+        {
+          "case": "F16",
+          "journey": "j-hi-0-android",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F17",
+          "journey": "j-mr-2-android",
+          "expected": "WAIVED",
+          "got": "FAIL"
+        }
+      ]
+    },
+    "B2 LipiGate": {
+      "exact": 21,
+      "total": 21,
+      "false_clear": 0,
+      "false_block": 0,
+      "unknown": 2,
+      "misses": []
+    },
+    "ablation no_fallback": {
+      "exact": 15,
+      "total": 21,
+      "false_clear": 0,
+      "false_block": 6,
+      "unknown": 2,
+      "misses": [
+        {
+          "case": "F02",
+          "journey": "j-mr-1-android",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F05",
+          "journey": "j-pl-1-web",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F07",
+          "journey": "j-pl-2-web",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F08",
+          "journey": "j-pl-11-web",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F11",
+          "journey": "j-ar-100-android",
+          "expected": "PASS",
+          "got": "FAIL"
+        },
+        {
+          "case": "F16",
+          "journey": "j-hi-0-android",
+          "expected": "PASS",
+          "got": "FAIL"
+        }
+      ]
+    },
+    "ablation no_plural": {
+      "exact": 12,
+      "total": 21,
+      "false_clear": 7,
+      "false_block": 0,
+      "unknown": 2,
+      "misses": [
+        {
+          "case": "F01",
+          "journey": "j-mr-2-android",
+          "expected": "WAIVED",
+          "got": "PASS"
+        },
+        {
+          "case": "F06",
+          "journey": "j-pl-1_0-web",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F09",
+          "journey": "j-ar-11-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F10",
+          "journey": "j-ar-0-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F16",
+          "journey": "j-mr-0-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F17",
+          "journey": "j-mr-2-android",
+          "expected": "WAIVED",
+          "got": "PASS"
+        },
+        {
+          "case": "F18",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F19",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        },
+        {
+          "case": "F20",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "PASS"
+        }
+      ]
+    },
+    "ablation static_waivers": {
+      "exact": 17,
+      "total": 21,
+      "false_clear": 4,
+      "false_block": 0,
+      "unknown": 2,
+      "misses": [
+        {
+          "case": "F06",
+          "journey": "j-pl-1_0-web",
+          "expected": "FAIL",
+          "got": "WAIVED"
+        },
+        {
+          "case": "F09",
+          "journey": "j-ar-11-android",
+          "expected": "FAIL",
+          "got": "WAIVED"
+        },
+        {
+          "case": "F18",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "WAIVED"
+        },
+        {
+          "case": "F19",
+          "journey": "j-mr-2-android",
+          "expected": "FAIL",
+          "got": "WAIVED"
+        }
+      ]
+    },
+    "ablation no_unknown": {
+      "exact": 19,
+      "total": 21,
+      "false_clear": 0,
+      "false_block": 0,
+      "unknown": 0,
+      "misses": [
+        {
+          "case": "F04",
+          "journey": "j-mr-notif-2-desktop",
+          "expected": "UNKNOWN",
+          "got": "PASS"
+        },
+        {
+          "case": "F15",
+          "journey": "j-mr-offer-2-android",
+          "expected": "UNKNOWN",
+          "got": "PASS"
+        }
+      ]
+    }
+  },
+  "F21_shaping": {
+    "tiny_latin_notdef": true,
+    "noto_devanagari_notdef": false,
+    "pass": true
+  },
+  "F22_rehearsal": {
+    "decision": "REJECTED_REGRESSION",
+    "regressions": [
+      "j-ar-pay-android"
+    ],
+    "oracle_match": true,
+    "after_equals_before": true,
+    "pass": true
+  },
+  "store": {
+    "nodes": 207,
+    "relationships": 441,
+    "bytes": 339968
+  },
+  "gate_ms_median_of_20": 61.18
+}

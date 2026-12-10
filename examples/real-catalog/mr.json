@@ -1,0 +1,7 @@
+{
+  "cart.items": "{count, plural, one {# वस्तू तुमच्या गाडीत आहे}}",
+  "billing.credits": "{count, plural, one {# क्रेडिट शिल्लक} other {# क्रेडिट शिल्लक आहेत}}",
+  "orders.units": "{count, plural, one {# युनिट पाठवले} other {# युनिट पाठवली}}",
+  "checkout.pay": "आता पैसे द्या",
+  "home.offer": "तुमच्यासाठी खास ऑफर"
+}

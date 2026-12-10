@@ -1,0 +1,7 @@
+{
+  "cart.items": "{count, plural, one {# produkt w koszyku} few {# produkty w koszyku} many {# produktów w koszyku} other {# produktu w koszyku}}",
+  "billing.credits": "{count, plural, one {# kredyt pozostał} few {# kredyty pozostały} many {# kredytów pozostało}}",
+  "orders.units": "{count, plural, one {# jednostka wysłana} few {# jednostki wysłane} many {# jednostek wysłanych} other {# jednostki wysłanej}}",
+  "checkout.pay": "Zapłać teraz",
+  "home.offer": "Oferta dla Ciebie"
+}

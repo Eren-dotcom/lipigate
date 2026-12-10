@@ -1,0 +1,7 @@
+{
+  "cart.items": "{count, plural, one {# item in your cart} other {# items in your cart}}",
+  "billing.credits": "{count, plural, one {# credit left} other {# credits left}}",
+  "orders.units": "{count, plural, one {# unit shipped} other {# units shipped}}",
+  "checkout.pay": "Pay now",
+  "home.offer": "{count, plural, one {{gender, select, female {Her offer} other {Your offer}}} other {{gender, select, female {Her offers} other {Your offers}}}}"
+}

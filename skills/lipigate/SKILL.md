@@ -20,6 +20,22 @@ traces screen -> message key -> plural variant -> font chain -> waiver
 in a Relate graph and returns PASS, FAIL, WAIVED, or UNKNOWN with a
 receipt. Your job: never merge a translation change on hope.
 
+## Zero to gate (fresh repo)
+```bash
+git clone https://github.com/Eren-dotcom/lipigate && cd lipigate
+make setup          # venv + locked deps + `lipigate` CLI in .venv/bin
+.venv/bin/lipigate gate
+.venv/bin/lipigate check path/to/catalogs   # your own {locale}.json files
+```
+Exit codes: 0 = CLEAR/REVIEW, 1 = BLOCKED (findings, not a crash), 2 = tool error. `make gate` wraps exit 1 as make Error 1.
+No `make`? Same thing by hand:
+`python3 -m venv .venv && .venv/bin/pip install -r requirements.lock && .venv/bin/pip install -e . --no-deps`,
+then `.venv/bin/lipigate gate` (or `PYTHONPATH=src .venv/bin/python -m lipigate.cli gate`).
+MCP (stdio) config, run from the repo root after `make setup`:
+```json
+{"mcpServers": {"lipigate": {"command": ".venv/bin/lipigate", "args": ["mcp"]}}}
+```
+
 ## When this fires
 
 - Any edit to message catalogs, `.po`/`.json`/`.arb`/`.strings` locale
@@ -92,7 +108,45 @@ and do not touch journeys the gate already passes.
 - UNKNOWN count is zero, or each UNKNOWN is listed with its cause and
   the human decision it needs.
 - If you could not run the gate (no store, no MCP, no CLI), say so
-  plainly and stop. An unrun gate is not a passing gate.
+  plainly. An unrun gate is not a passing gate — then do the manual
+  audit below and report it as UNVERIFIED, never as PASS.
+
+## UNKNOWN routing — who decides what
+
+UNKNOWN is a block with a named owner. Route it, don't override it:
+
+| Reason | Meaning | Exact human decision needed |
+|---|---|---|
+| `UNPROFILED_FONT` | Target's font chain has no profiled font file (e.g. `desktop-os-auto`/`system-auto`), so cmap coverage is unprovable | Platform owner: profile the target (name the real font files + fallback order and seed them) or accept the risk in writing for this build — an agent cannot guess OS fonts |
+| `ICU_UNSUPPORTED` | Pattern uses ICU syntax the probe can't parse (e.g. nested select inside plural) | i18n owner: rewrite the pattern into supported plural/select branches, or add probe support + tests — until then renderability is unproven |
+| visual/layout | PASS covers CLDR category + cmap chain only, never shaping/line-breaking | Design/QA: screenshot review on the real target |
+
+## Real catalogs: `check` vs rehearsal
+
+`lipigate check <dir>` is stateless: it synthesizes journeys from your
+`{locale}.json` files, seeds a throwaway store, gates, and discards it.
+No waivers, no fixes, nothing persisted — safe on any catalog, exit 1 =
+FAILs found. Rehearsal/heal need a seeded store with fix candidates
+(`data/lipigate.rl` + catalog fixes): they prove a candidate fix inside
+a transaction and roll back. So on a real catalog: `check` finds the
+defects, a human/translator supplies the fix as a normal diff, `check`
+re-gates it. Do not claim a real-catalog fix was "rehearsed" unless it
+ran against a seeded store.
+
+## Fallback manual audit (gate cannot run)
+
+Only when CLI/MCP/store are genuinely unavailable. Label every finding
+UNVERIFIED and still block the merge on anything you cannot prove:
+
+1. For each changed key/locale, list the CLDR plural categories for
+   that locale (Babel/CLDR data) and diff against the variants present
+   — include decimal lexemes (`1.0`), not just integers.
+2. For each variant, list its non-ASCII codepoints and check them
+   against the target font chain's cmap by hand (fontTools if present).
+3. Flag nested/unsupported ICU, missing locales, and any waiver whose
+   build/expiry you cannot verify — each is UNKNOWN, i.e. a block.
+4. Report: what you checked, what you could not, and the exact command
+   (`make setup && .venv/bin/lipigate gate`) that would settle it.
 
 ## Tools
 

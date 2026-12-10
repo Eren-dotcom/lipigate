@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: pip install -r requirements.lock
+      - name: Frozen cases hash unchanged
+        run: sha256sum -c eval/frozen_cases.sha256
+      - name: Tests (real Relate, Cypher vs oracle, rollback, parity)
+        run: PYTHONPATH=src python -m pytest -q
+      - name: Frozen evaluation
+        run: PYTHONPATH=src python -m eval.run_eval
+      - name: Demo against committed store
+        run: PYTHONPATH=src python -m lipigate.cli demo
+      - name: Live WASM demo builds (Pages-ready)
+        run: PYTHONPATH=src python scripts/build_static_demo.py
+      - name: Real-catalog check catches planted defects (exit 1)
+        run: PYTHONPATH=src python -m lipigate.cli check examples/real-catalog; test $? -eq 1
+      - name: WASM demo gate matches Python gate (node)
+        run: node scripts/verify_wasm.mjs
+      - name: Heal loop reaches zero FAIL
+        run: PYTHONPATH=src python -m lipigate.cli heal

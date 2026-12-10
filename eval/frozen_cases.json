@@ -1,0 +1,352 @@
+{
+  "note": "Authored engineering fixtures verified by independent CLDR/cmap oracle; not real-world defect prevalence. Frozen before fix-ranking tuning.",
+  "cases": [
+    {
+      "id": "F01",
+      "journeys": [
+        "j-mr-2-android"
+      ],
+      "expected_effective": [
+        "WAIVED"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F02",
+      "journeys": [
+        "j-mr-1-android"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_FALLBACK"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F03",
+      "journeys": [
+        "j-mr-notif-2-kiosk"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "GLYPH_CHAIN_GAP"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F04",
+      "journeys": [
+        "j-mr-notif-2-desktop"
+      ],
+      "expected_effective": [
+        "UNKNOWN"
+      ],
+      "expected_raw": [
+        "UNKNOWN"
+      ],
+      "expected_reason": [
+        "UNPROFILED_FONT"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F05",
+      "journeys": [
+        "j-pl-1-web"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_FALLBACK"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F06",
+      "journeys": [
+        "j-pl-1_0-web"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F07",
+      "journeys": [
+        "j-pl-2-web"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_FALLBACK"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F08",
+      "journeys": [
+        "j-pl-11-web"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_FALLBACK"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F09",
+      "journeys": [
+        "j-ar-11-android"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F10",
+      "journeys": [
+        "j-ar-0-android"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F11",
+      "journeys": [
+        "j-ar-100-android"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_FALLBACK"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F12",
+      "journeys": [
+        "j-ar-3-kiosk"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "GLYPH_CHAIN_GAP"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F13",
+      "journeys": [
+        "j-en-2-web"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_PRIMARY_OR_EMPTY"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F14",
+      "journeys": [
+        "j-en-empty-web"
+      ],
+      "expected_effective": [
+        "PASS"
+      ],
+      "expected_raw": [
+        "PASS"
+      ],
+      "expected_reason": [
+        "NONE_PRIMARY_OR_EMPTY"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F15",
+      "journeys": [
+        "j-mr-offer-2-android"
+      ],
+      "expected_effective": [
+        "UNKNOWN"
+      ],
+      "expected_raw": [
+        "UNKNOWN"
+      ],
+      "expected_reason": [
+        "ICU_UNSUPPORTED"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F16",
+      "journeys": [
+        "j-hi-0-android",
+        "j-mr-0-android"
+      ],
+      "expected_effective": [
+        "PASS",
+        "FAIL"
+      ],
+      "expected_raw": [
+        "PASS",
+        "FAIL"
+      ],
+      "expected_reason": [
+        "NONE_FALLBACK",
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F17",
+      "journeys": [
+        "j-mr-2-android"
+      ],
+      "expected_effective": [
+        "WAIVED"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {}
+    },
+    {
+      "id": "F18",
+      "journeys": [
+        "j-mr-2-android"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {
+        "now_offset": 3600
+      }
+    },
+    {
+      "id": "F19",
+      "journeys": [
+        "j-mr-2-android"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {
+        "build_sha": "rel-2026.12.10+9be11d0"
+      }
+    },
+    {
+      "id": "F20",
+      "journeys": [
+        "j-mr-2-android"
+      ],
+      "expected_effective": [
+        "FAIL"
+      ],
+      "expected_raw": [
+        "FAIL"
+      ],
+      "expected_reason": [
+        "PLURAL_VARIANT_MISSING"
+      ],
+      "context": {
+        "revoked": [
+          "W-mr-cart"
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "journeys": [],
+      "kind": "shaping",
+      "expected": "TinyLatin shapes Devanagari to .notdef (gid 0); NotoSansDevanagari does not",
+      "context": {}
+    },
+    {
+      "id": "F22",
+      "journeys": [],
+      "kind": "fix_rehearsal",
+      "fix": "FIX-primary-notosans-checkout",
+      "expected": "REJECTED_REGRESSION",
+      "context": {}
+    }
+  ]
+}

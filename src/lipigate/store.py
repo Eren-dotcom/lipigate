@@ -343,6 +343,44 @@ def _mutation(fix):
 STATUS_RANK = {"PASS": 0, "WAIVED": 1, "UNKNOWN": 2, "FAIL": 3}
 
 
+def _no_effect_hint(catalog, fix):
+    """Explain a no-effect ADD_FALLBACK_EDGE whose from-font no chain reaches.
+
+    Such an edge is not wrong, it is order-dependent: it only bites after a
+    prerequisite edge makes the from-font reachable on that target."""
+    if fix["kind"] != "ADD_FALLBACK_EDGE":
+        return None
+    p = fix["payload"]
+    target = next((t for t in catalog["targets"] if t["id"] == p["target"]), None)
+    if target is None:
+        return None
+    reachable = {s["primary_font"] for s in catalog["screens"]}
+    frontier = list(reachable)
+    while frontier:
+        cur = frontier.pop()
+        for a, b, _rank in target["chain"]:
+            if a == cur and b not in reachable:
+                reachable.add(b); frontier.append(b)
+    if p["from"] in reachable:
+        return None
+    prereq = next((f for f in catalog["fixes"]
+                   if f["kind"] == "ADD_FALLBACK_EDGE" and f["id"] != fix["id"]
+                   and f["payload"]["target"] == p["target"]
+                   and f["payload"]["to"] == p["from"]), None)
+    hint = (f"from-font '{p['from']}' is unreachable on target '{p['target']}' "
+            f"(no screen primary or fallback chain reaches it), so edge "
+            f"{p['from']} -> {p['to']} changes nothing standalone")
+    if prereq:
+        pp = prereq["payload"]
+        hint += (f"; apply {prereq['id']} first (adds {pp['from']} -> {pp['to']}), "
+                 f"then rehearse {fix['id']} again "
+                 f"(verified in sequence, not standalone)")
+    else:
+        hint += (f"; add a fallback edge into '{p['from']}' on '{p['target']}' "
+                 f"first, then rehearse {fix['id']} again")
+    return hint
+
+
 def rehearse(path, catalog, fix_id, now_unix=None, build_sha=None, apply=False):
     fix = next(f for f in catalog["fixes"] if f["id"] == fix_id)
     facts = probe_fonts(catalog)
@@ -375,6 +413,7 @@ def rehearse(path, catalog, fix_id, now_unix=None, build_sha=None, apply=False):
                         "ORACLE_MISMATCH" if not oracle_match else
                         "REJECTED_NO_EFFECT" if no_effect else
                         "VERIFIED_NO_REGRESSION")
+            hint = _no_effect_hint(catalog, fix) if decision == "REJECTED_NO_EFFECT" else None
             receipt = {
                 "receipt_id": "reh-" + hashlib.sha256(
                     f"{fix_id}:{before_counts}:{restored}".encode()).hexdigest()[:12],
@@ -385,6 +424,8 @@ def rehearse(path, catalog, fix_id, now_unix=None, build_sha=None, apply=False):
                 "mutation_stats": {k: int(v) for k, v in stats.items() if isinstance(v, (int, float))},
                 "elapsed_ms": round((time.perf_counter() - start) * 1000, 2),
                 "rolled_back": True, "applied": False}
+            if hint:
+                receipt["hint"] = hint
             if apply and decision == "VERIFIED_NO_REGRESSION":
                 conn.commit()
                 receipt["applied"] = True

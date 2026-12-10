@@ -78,6 +78,16 @@ def heal(db, catalog, now_unix=None, build_sha=None, out_db=None, max_rounds=20,
         with store.open_store(work, read_only=True) as conn:
             before_rows, _ = store.gate_rows(conn, catalog, now_unix, build_sha)
         before = store.summary(before_rows)
+        # Standalone baseline: which candidates verify on the untouched
+        # store? A fix applied later that is not in this set only works
+        # in sequence and must say so (heal/rehearse must not disagree).
+        standalone_ok = set()
+        for fix in catalog["fixes"]:
+            if fix["fix_class"] != "DEFECT_FIX":
+                continue
+            r = store.rehearse(work, catalog, fix["id"], now_unix, build_sha)
+            if r["decision"] == "VERIFIED_NO_REGRESSION" and r["restored_journeys"]:
+                standalone_ok.add(fix["id"])
         for _ in range(max_rounds):
             with store.open_store(work, read_only=True) as conn:
                 rows, _ = store.gate_rows(conn, catalog, now_unix, build_sha)
@@ -101,9 +111,22 @@ def heal(db, catalog, now_unix=None, build_sha=None, out_db=None, max_rounds=20,
                                              now_unix, build_sha, apply=True)
             if not applied_receipt["applied"]:
                 break
+            requires = None
+            if fix["id"] not in standalone_ok and applied:
+                # Name the prerequisite: the earlier applied edge that made
+                # this fix's from-font reachable, else the previous fix.
+                p = fix["payload"]
+                prior = {f["id"]: f for f in catalog["fixes"]}
+                requires = next(
+                    (a["fix_id"] for a in applied
+                     if prior[a["fix_id"]]["kind"] == "ADD_FALLBACK_EDGE"
+                     and prior[a["fix_id"]]["payload"].get("to") == p.get("from")
+                     and prior[a["fix_id"]]["payload"].get("target") == p.get("target")),
+                    applied[-1]["fix_id"])
             catalog = oracle.apply_fix(catalog, fix)
             applied.append({"fix_id": fix["id"], "kind": fix["kind"],
                             "skeleton": bool(fix.get("skeleton")),
+                            "requires": requires,
                             "restored_journeys": receipt["restored_journeys"],
                             "regressions": receipt["regressions"],
                             "decision": applied_receipt["decision"]})
@@ -154,6 +177,9 @@ def pr_comment(report, before_rows):
         lines += ["### Verified fixes applied (each rehearsed, zero regressions)", ""]
         lines += [f"{i}. `{f['fix_id']}` ({f['kind']}) — restores "
                   f"{', '.join(f['restored_journeys'])}"
+                  + (f" — requires {f['requires']} first "
+                     f"(verified in sequence, not standalone)"
+                     if f.get("requires") else "")
                   for i, f in enumerate(report["applied"], 1)] + [""]
     if report.get("patch_diff", "").strip():
         lines += ["### Patch (variant diff; `TODO_TRANSLATE` = human must translate)",

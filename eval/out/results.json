@@ -347,6 +347,5 @@
     "nodes": 207,
     "relationships": 441,
     "bytes": 339968
-  },
-  "gate_ms_median_of_20": 61.18
+  }
 }

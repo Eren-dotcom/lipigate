@@ -20,7 +20,7 @@ Why a graph, not a dict: three impact traversals answer questions a flat key lis
 Babel plural_form.tags omits "other"; Polish 1 vs "1.0" needs Decimal lexemes; UNWIND [] silently drops missing-variant journeys (null-row guard); .rl writer locks even same-process read-only opens (short-lived handles); keeping cmap PASS separate from visual typography (UNKNOWN, never green).
 
 ## Accomplishments
-Frozen eval 21/21 with 0 false CLEAR / 0 false BLOCK; every verdict ships a path receipt; heal loop FAIL 7 -> 0 with 0 regressions and original store unchanged; live Relate WASM demo verified row-for-row against Python (29/29); 67 tests pass.
+Frozen eval 21/21 with 0 false CLEAR / 0 false BLOCK; every verdict ships a path receipt; heal loop FAIL 7 -> 0 with 0 regressions and original store unchanged; live Relate WASM demo verified row-for-row against Python (29/29); 71 tests pass.
 
 ## What we learned
 Presence is not correctness. Connected context, not more rules, separates 8/21 from 21/21. UNKNOWN builds trust: agents route it instead of trusting a false PASS.

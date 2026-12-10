@@ -59,7 +59,7 @@ see Limits).
 |---|---|---|
 | Frozen eval (22 cases, hashed before fix-ranking) | **21/21** vs key coverage 8/21, flat lints 11/21 | [`eval/results.md`](eval/results.md) |
 | Heal loop on GlobeCart | FAIL **7 → 0**, 0 regressions, original store untouched | [`docs/heal-pr-comment.md`](docs/heal-pr-comment.md) |
-| Tests vs real Relate | **67 passed** (Cypher == oracle, rollback, parity) | [`docs/PROOFS.md`](docs/PROOFS.md) |
+| Tests vs real Relate | **71 passed** (Cypher == oracle, rollback, parity) | [`docs/PROOFS.md`](docs/PROOFS.md) |
 | WASM demo == Python gate | 29/29 rows match | `make verify-wasm`, [`docs/PROOFS.md`](docs/PROOFS.md) |
 | Scale (synthetic catalog) | **5,000 keys × 4 locales / 32,000 journeys** gated (chunked Cypher), 345s wall, 342 MiB peak; 5,000-entry run 72s | [`docs/scale-proof-5000keys.json`](docs/scale-proof-5000keys.json), [`docs/scale-proof.json`](docs/scale-proof.json) |
 | Demo video | 108.8s, Kokoro narration, burned captions | [`docs/assets/lipigate-demo.mp4`](docs/assets/lipigate-demo.mp4) |
@@ -125,10 +125,11 @@ Four surfaces, one gate:
 MCP config for your coding agent (Claude Code / Cursor style):
 
 ```json
-{"mcpServers": {"lipigate": {
-  "command": "python", "args": ["-m", "lipigate.cli", "mcp"],
-  "env": {"PYTHONPATH": "src"}}}}
+{"mcpServers": {"lipigate": {"command": ".venv/bin/lipigate", "args": ["mcp"]}}}
 ```
+
+Run it from the repo root after `make setup` (the CLI is installed into
+`.venv/bin`); from elsewhere use the absolute path to `.venv/bin/lipigate`.
 
 One real tool call — `lipigate_explain` on the Polish decimal trap
 (structured content, trimmed):
@@ -288,13 +289,19 @@ make verify-wasm  # node: WASM gate rows == Python gate rows
 Or directly:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
-PYTHONPATH=src .venv/bin/python -m lipigate.cli gate        # exit 1: BLOCKED
+python3 -m venv .venv && .venv/bin/pip install -r requirements.lock && .venv/bin/pip install -e . --no-deps
+.venv/bin/lipigate gate                                      # exit 1: BLOCKED
+PYTHONPATH=src .venv/bin/python -m lipigate.cli gate         # same, no install
 PYTHONPATH=src .venv/bin/python -m lipigate.cli explain j-pl-1_0-web
 PYTHONPATH=src .venv/bin/python -m lipigate.cli waivers --now-unix 1796923800
 PYTHONPATH=src .venv/bin/python -m lipigate.cli rehearse FIX-add-mr-other
 PYTHONPATH=src .venv/bin/python -m lipigate.cli seed        # rebuild data/lipigate.rl
 ```
+
+Exit codes (gate/check/heal): `0` = not blocked (CLEAR/REVIEW — UNKNOWN
+and WAIVED still need a human), `1` = BLOCKED (the gate ran; findings
+printed — not a crash; `make gate` wraps this as make Error 1),
+`2` = tool/usage error.
 
 Expected demo result: gate `PASS 19 · FAIL 7 · WAIVED 1 · UNKNOWN 2 ·
 BLOCKED`; `FIX-add-mr-other` rehearsal `VERIFIED_NO_REGRESSION` restoring

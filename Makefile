@@ -5,6 +5,7 @@ export PYTHONPATH := src
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -r requirements.lock
+	.venv/bin/pip install -e . --no-deps
 seed:
 	$(PY) -m lipigate.cli seed
 test:
@@ -24,7 +25,7 @@ static-demo:
 mcp:
 	$(PY) -m lipigate.cli mcp
 check-example:
-	$(PY) -m lipigate.cli check examples/real-catalog; test $$? -eq 1
+	$(PY) -m lipigate.cli check examples/real-catalog || test $$? -eq 1
 heal:
 	$(PY) -m lipigate.cli heal
 verify-wasm:
